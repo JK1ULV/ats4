@@ -268,7 +268,8 @@ class MailerTask(implicit req: RequestHeader, in: Injections, admin: Boolean) {
 		val mail = new Email
 		val user = in.cf.get[String]("play.mailer.user")
 		val host = in.cf.get[String]("play.mailer.host")
-		mail.setFrom("%s <%s@%s>".format(in.rule.host, user, host))
+		val from = in.cf.getOptional[String]("play.mailer.from").getOrElse("")
+		mail.setFrom(if (from.nonEmpty) from else "%s <%s@%s>".format(in.rule.host, user, host))
 		mail.addTo(message.to)
 		mail.addBcc(in.rule.mail)
 		mail.addReplyTo(in.rule.mail)
